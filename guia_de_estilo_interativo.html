@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="theme-mistico">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mundo Arcano — Sistema de Design de Alta Fantasia</title>
+    
+    <!-- Fontes de Alta Fantasia e Interface -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Link para o Design System de Alta Fantasia Unificado -->
+    <link rel="stylesheet" href="design_system.css">
+
+    <style>
+        /* --- CONFIGURAÇÕES GERAIS --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            transition: background-color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-body);
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(147, 51, 234, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(234, 179, 8, 0.02) 0%, transparent 40%);
+        }
+
+        /* Scrollbar Costumizada */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-base);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(147, 51, 234, 0.3);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* --- ESTRUTURA DO LAYOUT --- */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Barra Lateral de Navegação */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-surface);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 3rem;
+        }
+
+        .logo-symbol {
+            width: 35px;
+            height: 35px;
+            background: var(--gradient-primary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .logo-symbol svg {
+            fill: #fff;
+            width: 20px;
+            height: 20px;
+        }
+
+        .logo-text {
+            font-family: 'Cinzel', serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-title);
+            letter-spacing: 1px;
+        }
+
+        .menu-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .menu-item a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            color: var(--text-body);
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            border: 1px solid transparent;
+        }
+
+        .menu-item.active a, .menu-item a:hover {
+            background: rgba(147, 51, 234, 0.1);
+            color: var(--text-title);
+            border-color: var(--border-color);
+        }
+
+        /* Área de Conteúdo Principal */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 3rem;
+            max-width: 1200px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header-title h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            color: var(--text-title);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .header-title p {
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        /* Switcher de Temas */
+        .theme-selector {
+            display: flex;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border-color);
+            padding: 4px;
+            border-radius: 30px;
+            gap: 4px;
+        }
+
+        .theme-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .theme-btn.active {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: var(--shadow-glow);
+        }
+
+        /* --- COMPONENTES DO DESIGN SYSTEM --- */
+
+        .section-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2.5rem;
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--gradient-primary);
+        }
+
+        .section-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            color: var(--text-title);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-desc {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        /* Grelha de Paletas de Cores */
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+        }
+
+        .color-swatch {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .color-preview {
+            height: 100px;
+            width: 100%;
+            position: relative;
+        }
+
+        .color-preview::after {
+            content: 'COPIAR';
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .color-swatch:hover .color-preview::after {
+            opacity: 1;
+        }
+
+        .color-info {
+            padding: 12px;
+        }
+
+        .color-name {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            color: var(--text-title);
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+        }
+
+        .color-value {
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Showcase de Tipografia */
+        .typo-specimen {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .typo-row {
+            display: flex;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding-bottom: 15px;
+            align-items: baseline;
+        }
+
+        .typo-label {
+            width: 150px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .typo-render {
+            flex: 1;
+        }
+
+        .typo-render.t1 { font-family: 'Cinzel', serif; font-size: 2.5rem; font-weight: 900; color: var(--text-title); }
+        .typo-render.t2 { font-family: 'Cinzel', serif; font-size: 2rem; font-weight: 700; color: var(--text-title); }
+        .typo-render.t3 { font-family: 'Cinzel', serif; font-size: 1.5rem; font-weight: 600; color: var(--text-title); }
+        .typo-render.body-large { font-family: 'Inter', sans-serif; font-size: 1.1rem; color: var(--text-body); }
+        .typo-render.body-normal { font-family: 'Inter', sans-serif; font-size: 0.95rem; color: var(--text-body); }
+        .typo-render.body-muted { font-family: 'Inter', sans-serif; font-size: 0.95rem; color: var(--text-muted); }
+
+        .button-showcase {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        /* Vinculação do Painel Glowing Border do Design System */
+        .glowing-border-panel {
+            @extend .glowing-border; /* Se fosse Sass, mas como é CSS Vanilla pura, vamos mapear diretamente ou reusar */
+        }
+        .glowing-border-panel {
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 20px;
+            background: var(--bg-surface);
+            position: relative;
+            z-index: 1;
+        }
+        .glowing-border-panel::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: 11px;
+            padding: 1px;
+            background: linear-gradient(90deg, var(--primary), var(--accent), var(--primary));
+            background-size: 200% auto;
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            z-index: -1;
+            animation: moveGradient 4s linear infinite;
+        }
+
+        /* Sandbox Interativo */
+        .sandbox-panel {
+            display: flex;
+            gap: 30px;
+        }
+
+        .sandbox-controls {
+            width: 350px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        .control-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-title);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .control-slider {
+            width: 100%;
+            background: var(--bg-base);
+            height: 6px;
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .control-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            box-shadow: 0 0 8px var(--accent-glow);
+        }
+
+        .sandbox-preview {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle, var(--bg-surface) 0%, var(--bg-base) 100%);
+            border-radius: 8px;
+            border: 1px dashed var(--border-color);
+            padding: 30px;
+            min-height: 350px;
+        }
+
+        /* Cartão de Ficha RPG do Sandbox */
+        .card-rpg-preview {
+            background: var(--bg-glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            width: 100%;
+            max-width: 400px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .card-rpg-header {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-rpg-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.4rem;
+            color: var(--text-title);
+            font-weight: 700;
+        }
+
+        .card-rpg-badge {
+            background: rgba(234, 179, 8, 0.1);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .card-rpg-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat-box {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .stat-val {
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            color: var(--text-title);
+            font-weight: 700;
+        }
+
+        .stat-lbl {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        /* Notificação Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--bg-surface);
+            border: 1px solid var(--accent);
+            border-radius: 8px;
+            padding: 16px 24px;
+            color: var(--text-title);
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Seção Cartográfica */
+        .map-grid-preview {
+            width: 100%;
+            height: 250px;
+            background-color: #222;
+            background-size: 30px 30px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .grid-overlay {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        .ambient-map-bg {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body class="theme-mistico">
+
+    <div class="app-container">
+        
+        <!-- BARRA LATERAL -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <div class="logo-symbol">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4M12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6A6,6 0 0,1 18,12A6,6 0 0,1 12,18Z" />
+                    </svg>
+                </div>
+                <span class="logo-text">Mundo Arcano</span>
+            </div>
+            
+            <ul class="menu-list">
+                <li class="menu-item active"><a href="#cores">Cores Arcanas</a></li>
+                <li class="menu-item"><a href="#tipografia">Tipografia Mística</a></li>
+                <li class="menu-item"><a href="#efeitos">Efeitos de Transparência</a></li>
+                <li class="menu-item"><a href="#botoes">Componentes & Botões</a></li>
+                <li class="menu-item"><a href="#sandbox">Painel de Calibração</a></li>
+            </ul>
+        </aside>
+
+        <!-- CONTEÚDO PRINCIPAL -->
+        <main class="main-content">
+            
+            <header>
+                <div class="header-title">
+                    <h1>Manual de Alquimia Visual</h1>
+                    <p>Design System de Alta Fantasia otimizado para .NET 10 & Blazor WASM</p>
+                </div>
+                
+                <!-- Interruptor de Tema Ativo -->
+                <div class="theme-selector">
+                    <button class="theme-btn active" id="btn-mistico" onclick="setTheme('mistico')">
+                        🔮 Místico
+                    </button>
+                    <button class="theme-btn" id="btn-terror" onclick="setTheme('terror')">
+                        🩸 Terror
+                    </button>
+                </div>
+            </header>
+
+            <!-- CORES -->
+            <section class="section-card" id="cores">
+                <h2 class="section-title">Paleta de Cores</h2>
+                <p class="section-desc">Cores geradas dinamicamente com base no tema ativo. Clique em qualquer amostra para copiar o código HSL ou Hex para a área de transferência.</p>
+                
+                <div class="color-grid">
+                    <div class="color-swatch" onclick="copyColor('var(--bg-base)')">
+                        <div class="color-preview" style="background: var(--bg-base);"></div>
+                        <div class="color-info">
+                            <div class="color-name">Fundo Base</div>
+                            <div class="color-value">--bg-base</div>
+                        </div>
+                    </div>
+                    <div class="color-swatch" onclick="copyColor('var(--bg-surface)')">
+                        <div class="color-preview" style="background: var(--bg-surface);"></div>
+                        <div class="color-info">
+                            <div class="color-name">Superfície</div>
+                            <div class="color-value">--bg-surface</div>
+                        </div>
+                    </div>
+                    <div class="color-swatch" onclick="copyColor('var(--primary)')">
+                        <div class="color-preview" style="background: var(--primary);"></div>
+                        <div class="color-info">
+                            <div class="color-name">Primária</div>
+                            <div class="color-value">--primary</div>
+                        </div>
+                    </div>
+                    <div class="color-swatch" onclick="copyColor('var(--accent)')">
+                        <div class="color-preview" style="background: var(--accent);"></div>
+                        <div class="color-info">
+                            <div class="color-name">Destaque</div>
+                            <div class="color-value">--accent</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TIPOGRAFIA -->
+            <section class="section-card" id="tipografia">
+                <h2 class="section-title">Tipografia Mística</h2>
+                <p class="section-desc">Utilizamos <strong>Cinzel</strong> para cabeçalhos e títulos mágicos que necessitam de uma estética rúnica, e <strong>Inter</strong> para dados e inputs de alta legibilidade.</p>
+                
+                <div class="typo-specimen">
+                    <div class="typo-row">
+                        <div class="typo-label">Título Principal</div>
+                        <div class="typo-render t1">Mundo Arcano</div>
+                    </div>
+                    <div class="typo-row">
+                        <div class="typo-label">Subtítulo</div>
+                        <div class="typo-render t2">Aventuras Ocultas</div>
+                    </div>
+                    <div class="typo-row">
+                        <div class="typo-label">Título Seção</div>
+                        <div class="typo-render t3">Livro de Feitiços</div>
+                    </div>
+                    <div class="typo-row">
+                        <div class="typo-label">Corpo Destacado</div>
+                        <div class="typo-render body-large">O mestre escolhe o destino das personagens usando o Milvus.</div>
+                    </div>
+                    <div class="typo-row">
+                        <div class="typo-label">Corpo Padrão</div>
+                        <div class="typo-render body-normal">A busca híbrida permite cruzar dados escalares e vetoriais em tempo real de jogo.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- GLASSMORPHISM E BRILHOS -->
+            <section class="section-card" id="efeitos">
+                <h2 class="section-title">Efeitos de Transparência & Profundidade</h2>
+                <p class="section-desc">O segredo do visual premium reside na quebra da rigidez das bordas por meio de gradientes dinâmicos e difusão de fundos.</p>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                    <div class="glowing-border-panel">
+                        <h3 class="section-title" style="font-size: 1.2rem;">Borda Dinâmica com Gradiente</h3>
+                        <p style="font-size: 0.9rem; color: var(--text-body);">Este painel utiliza uma borda com gradiente rotativo que imita fluxo de energia mágica em Vanilla CSS puro.</p>
+                    </div>
+                    <div class="glowing-border-panel" style="background: var(--bg-glass); backdrop-filter: blur(20px);">
+                        <h3 class="section-title" style="font-size: 1.2rem;">Vidro Fosco Real</h3>
+                        <p style="font-size: 0.9rem; color: var(--text-body);">O efeito Glassmorphism cria a ilusão de sobreposição física dos pergaminhos virtuais sem bloquear as imagens do fundo.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- COMPONENTES E BOTÕES -->
+            <section class="section-card" id="botoes">
+                <h2 class="section-title">Componentes de RPG</h2>
+                <p class="section-desc">Coleção de botões e cartões táticos desenhados para interação rápida do Mestre de Jogo.</p>
+                
+                <div class="button-showcase" style="margin-bottom: 30px;">
+                    <button class="btn-arcano btn-arcano-primary">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.912 5.886L4.2 9l4.763 3.46L7.05 18.35 12 14.75l4.95 3.6-1.913-5.89L19.8 9l-5.888-.114L12 3z"/></svg>
+                        Invocar Monstro
+                    </button>
+                    <button class="btn-arcano btn-arcano-secondary">
+                        Consultar Milvus
+                    </button>
+                    <button class="btn-arcano btn-arcano-gold">
+                        Projetar na TV
+                    </button>
+                </div>
+
+                <!-- Simulação de Mini Mapa Cartográfico -->
+                <div class="map-grid-preview" style="margin-top: 20px;">
+                    <div class="ambient-map-bg" id="map-bg" style="background-image: url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22><rect width=%22100%22 height=%22100%22 fill=%22%23222%22/><circle cx=%2250%22 cy=%2250%22 r=%2230%22 fill=%22%234b5563%22 opacity=%220.4%22/></svg>');"></div>
+                    <div class="grid-overlay"></div>
+                    <div style="position: absolute; bottom: 15px; left: 15px; z-index: 10;">
+                        <span class="card-rpg-badge">GRADE ATIVA: 30px</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SANDBOX DE CALIBRAÇÃO -->
+            <section class="section-card" id="sandbox">
+                <h2 class="section-title">Painel de Calibração (Sandbox)</h2>
+                <p class="section-desc">Ajuste os controles abaixo para ver como as variáveis nativas alteram instantaneamente as propriedades visuais do bloco de estatísticas.</p>
+                
+                <div class="sandbox-panel">
+                    <div class="sandbox-controls">
+                        <div class="control-group">
+                            <label for="slide-blur">Fosco do Vidro (Blur): <span id="val-blur">15</span>px</label>
+                            <input type="range" id="slide-blur" class="control-slider" min="0" max="30" value="15" oninput="updateSandbox()">
+                        </div>
+                        <div class="control-group">
+                            <label for="slide-opacity">Transparência do Vidro: <span id="val-opacity">0.7</span></label>
+                            <input type="range" id="slide-opacity" class="control-slider" min="0.1" max="1.0" step="0.05" value="0.7" oninput="updateSandbox()">
+                        </div>
+                        <div class="control-group">
+                            <label for="slide-glow">Raio de Brilho de Energia: <span id="val-glow">15</span>px</label>
+                            <input type="range" id="slide-glow" class="control-slider" min="0" max="50" value="15" oninput="updateSandbox()">
+                        </div>
+                    </div>
+                    
+                    <div class="sandbox-preview">
+                        <!-- Ficha de Monstro Dinâmica -->
+                        <div class="card-rpg-preview" id="sandbox-card">
+                            <div class="card-rpg-header">
+                                <span class="card-rpg-title">Lich Arcano</span>
+                                <span class="card-rpg-badge">NÍVEL 21</span>
+                            </div>
+                            <div class="card-rpg-stats">
+                                <div class="stat-box">
+                                    <div class="stat-val">135</div>
+                                    <div class="stat-lbl">PV</div>
+                                </div>
+                                <div class="stat-box">
+                                    <div class="stat-val">22</div>
+                                    <div class="stat-lbl">CA</div>
+                                </div>
+                                <div class="stat-box">
+                                    <div class="stat-val">120</div>
+                                    <div class="stat-lbl">MANA</div>
+                                </div>
+                            </div>
+                            <p style="font-size: 0.85rem; color: var(--text-muted); font-style: italic;">"Uma criatura eterna cujo poder transcende os planos da realidade material."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- NOTIFICAÇÃO TOAST -->
+    <div class="toast" id="toast-notif">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent);">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22 4 12 14.01 9 11.01"/>
+        </svg>
+        <span>Token copiado com sucesso!</span>
+    </div>
+
+    <script>
+        // Gestão de Temas Dinâmicos
+        function setTheme(themeName) {
+            const htmlElement = document.documentElement;
+            const btnMistico = document.getElementById('btn-mistico');
+            const btnTerror = document.getElementById('btn-terror');
+            
+            if (themeName === 'mistico') {
+                htmlElement.className = 'theme-mistico';
+                btnMistico.classList.add('active');
+                btnTerror.classList.remove('active');
+                showToast("Foco Sintonizado no Plano Místico");
+            } else {
+                htmlElement.className = 'theme-terror';
+                btnTerror.classList.add('active');
+                btnMistico.classList.remove('active');
+                showToast("Foco Sintonizado no Plano de Terror");
+            }
+        }
+
+        // Sistema de Cópia Amigável
+        function copyColor(variableName) {
+            const computedVal = getComputedStyle(document.documentElement).getPropertyValue(variableName.replace('var(', '').replace(')', '')).trim();
+            
+            // Criação de textarea temporária para cópia segura em iframes
+            const tempInput = document.createElement("textarea");
+            tempInput.value = computedVal;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            
+            try {
+                document.execCommand('copy');
+                showToast("Copiado: " + computedVal);
+            } catch (err) {
+                console.error("Falha ao copiar valor.", err);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // Sistema de Feedback Visual (Toast)
+        function showToast(message) {
+            const toast = document.getElementById('toast-notif');
+            toast.querySelector('span').innerText = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        // Sandbox - Atualização de Variáveis Dinâmicas
+        function updateSandbox() {
+            const blurVal = document.getElementById('slide-blur').value;
+            const opacityVal = document.getElementById('slide-opacity').value;
+            const glowVal = document.getElementById('slide-glow').value;
+            
+            document.getElementById('val-blur').innerText = blurVal;
+            document.getElementById('val-opacity').innerText = opacityVal;
+            document.getElementById('val-glow').innerText = glowVal;
+            
+            const card = document.getElementById('sandbox-card');
+            
+            // Atualiza as variáveis inline no cartão
+            card.style.backdropFilter = `blur(${blurVal}px)`;
+            card.style.webkitBackdropFilter = `blur(${blurVal}px)`;
+            
+            // Extrai a cor primária ativa para reconstruir o glow
+            const isMistico = document.documentElement.classList.contains('theme-mistico');
+            const glowColor = isMistico ? 'rgba(147, 51, 234, ' : 'rgba(220, 38, 38, ';
+            
+            card.style.boxShadow = `0 10px 30px rgba(0,0,0,0.5), 0 0 ${glowVal}px ${glowColor}${opacityVal})`;
+            card.style.background = isMistico ? `rgba(15, 15, 21, ${opacityVal})` : `rgba(20, 9, 9, ${opacityVal})`;
+        }
+        
+        // Inicializar Sandbox
+        window.onload = function() {
+            updateSandbox();
+        };
+    </script>
+</body>
+</html>

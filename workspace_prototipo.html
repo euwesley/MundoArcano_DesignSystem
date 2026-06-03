@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="theme-mistico">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mundo Arcano — Workspace do Mestre</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- FontAwesome para Ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        fantasy: ['Cinzel', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        arcane: {
+                            50: '#f5f3ff',
+                            500: 'var(--primary)',
+                            600: 'var(--primary-glow)',
+                            700: 'var(--primary)',
+                            900: '#4c1d95',
+                        },
+                        mistic: {
+                            gold: 'var(--accent)',
+                            darkBg: 'var(--bg-base)',
+                            panelBg: 'var(--bg-surface)',
+                            border: 'var(--border-color)',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Link para o Design System de Alta Fantasia Unificado -->
+    <link rel="stylesheet" href="design_system.css">
+
+    <style>
+        body, header, aside, div, button, textarea, select, input {
+            transition: background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .skeleton-loader-container {
+            position: absolute;
+            inset: 0;
+            background-color: var(--bg-base);
+            z-index: 50;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            transition: opacity 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="text-gray-300 h-screen overflow-hidden flex flex-col">
+
+    <!-- Splash Screen Blazor WASM Simulado -->
+    <div id="splash-screen" class="fixed inset-0 bg-[#07070a] z-[9999] flex flex-col items-center justify-center transition-opacity duration-700 ease-in-out">
+        <div class="relative w-32 h-32 mb-6 flex items-center justify-center">
+            <div class="absolute inset-0 rounded-full border-4 border-purple-500/20 border-t-purple-500 animate-spin"></div>
+            <i class="fa-solid fa-wand-sparkles text-4xl text-purple-400 animate-pulse"></i>
+        </div>
+        <h2 class="font-serif-arcane text-xl font-bold text-white tracking-widest mb-2">MUNDO ARCANO</h2>
+        <p class="text-xs text-gray-500 font-mono animate-pulse" id="splash-loading-text">Conectando ao plano de jogo...</p>
+    </div>
+
+    <!-- Topbar/Header -->
+    <header class="bg-mistic-panelBg border-b border-mistic-border px-6 py-3 flex items-center justify-between shrink-0">
+        <div class="flex items-center space-x-3">
+            <div class="w-8 h-8 rounded bg-gradient-to-tr from-arcane-700 to-arcane-500 flex items-center justify-center text-white shadow-lg shadow-arcane-500/20">
+                <i class="fa-solid fa-wand-sparkles"></i>
+            </div>
+            <span class="font-serif-arcane text-lg font-bold text-white tracking-wider">MUNDO ARCANO</span>
+            <span class="text-xs bg-arcane-900/50 text-arcane-500 px-2 py-0.5 rounded border border-arcane-700/50">BETA MULTISISTEMA</span>
+        </div>
+
+        <!-- Nome da Campanha Ativa -->
+        <div class="flex items-center space-x-2 bg-mistic-darkBg px-4 py-1.5 rounded-full border border-mistic-border">
+            <span class="text-xs text-gray-500 uppercase tracking-widest font-semibold">Campanha:</span>
+            <span class="text-sm font-medium text-white font-serif-arcane">As Ruínas de Thandar</span>
+            <i class="fa-solid fa-chevron-down text-xs text-gray-400 pl-1"></i>
+        </div>
+
+        <!-- Switcher de Temas Integrado -->
+        <div class="flex bg-black/40 border border-mistic-border p-1 rounded-full text-[10px] gap-1 mr-2 items-center">
+            <button class="px-3 py-1 rounded-full font-semibold transition-all bg-purple-600/30 text-purple-300 border border-purple-500/20" id="btn-mistico" onclick="setTheme('mistico')">🔮 Místico</button>
+            <button class="px-3 py-1 rounded-full font-semibold transition-all text-gray-500 hover:text-gray-300" id="btn-terror" onclick="setTheme('terror')">🩸 Terror</button>
+        </div>
+
+        <!-- Indicador de Status da IA e Conta -->
+        <div class="flex items-center space-x-6">
+            <div class="flex items-center space-x-2 text-xs">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="text-gray-400">Milvus & Gemini Online</span>
+            </div>
+            <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 rounded-full bg-arcane-900 border border-arcane-600 flex items-center justify-center text-arcane-500 font-bold text-sm">
+                    DM
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace (Split-Screen Container) -->
+    <div id="workspace-container" class="flex-grow flex w-full overflow-hidden relative">
+        
+        <!-- PAINEL ESQUERDO: O Editor de Campanha (História do Mestre) -->
+        <div id="left-panel" class="w-1/2 flex flex-col bg-mistic-darkBg overflow-hidden h-full relative">
+            <!-- Skeleton Loader Simulado -->
+            <div id="left-skeleton" class="skeleton-loader-container">
+                <div class="h-8 w-1/3 skeleton-shimmer rounded mb-4"></div>
+                <div class="h-6 w-full skeleton-shimmer rounded"></div>
+                <div class="h-6 w-5/6 skeleton-shimmer rounded"></div>
+                <div class="h-40 w-full skeleton-shimmer rounded mt-4"></div>
+                <div class="h-6 w-2/3 skeleton-shimmer rounded mt-4"></div>
+            </div>
+            <!-- Header do Editor -->
+            <div class="bg-mistic-panelBg border-b border-mistic-border px-6 py-3 flex items-center justify-between shrink-0">
+                <div class="flex items-center space-x-3">
+                    <i class="fa-solid fa-book-open text-arcane-500"></i>
+                    <h2 class="font-serif-arcane text-md font-bold text-white tracking-wide">Crônicas do Mestre</h2>
+                </div>
+                <!-- Barra de ferramentas simplificada (Rich Text) -->
+                <div class="flex items-center space-x-1.5 bg-mistic-darkBg p-1 rounded border border-mistic-border text-sm text-gray-400">
+                    <button class="px-2 py-1 hover:text-white hover:bg-mistic-panelBg rounded transition-colors"><i class="fa-solid fa-bold"></i></button>
+                    <button class="px-2 py-1 hover:text-white hover:bg-mistic-panelBg rounded transition-colors"><i class="fa-solid fa-italic"></i></button>
+                    <button class="px-2 py-1 hover:text-white hover:bg-mistic-panelBg rounded transition-colors"><i class="fa-solid fa-heading"></i></button>
+                    <span class="h-4 w-px bg-mistic-border mx-1"></span>
+                    <button class="px-2 py-1 hover:text-white hover:bg-mistic-panelBg rounded transition-colors"><i class="fa-solid fa-list-ul"></i></button>
+                    <button class="px-2 py-1 hover:text-white hover:bg-mistic-panelBg rounded transition-colors"><i class="fa-solid fa-link"></i></button>
+                </div>
+            </div>
+
+            <!-- Área de Edição e Estrutura -->
+            <div class="flex-grow flex overflow-hidden">
+                <!-- Barra lateral de Seções/Capítulos -->
+                <div class="w-48 bg-mistic-panelBg/50 border-r border-mistic-border p-3 flex flex-col space-y-1 shrink-0 overflow-y-auto">
+                    <span class="text-[10px] text-gray-500 font-bold uppercase tracking-widest px-2 mb-2 block">Estrutura</span>
+                    
+                    <button class="flex items-center space-x-2 text-left px-2 py-1.5 rounded text-xs text-gray-400 hover:text-white hover:bg-mistic-panelBg transition-all">
+                        <i class="fa-solid fa-folder-open text-arcane-500"></i>
+                        <span class="truncate font-semibold">Introdução</span>
+                    </button>
+
+                    <div class="space-y-0.5">
+                        <div class="flex items-center justify-between px-2 py-1 rounded bg-arcane-900/20 text-xs text-arcane-500 border border-arcane-800/30">
+                            <span class="flex items-center space-x-2 truncate font-semibold">
+                                <i class="fa-solid fa-folder-open"></i>
+                                <span class="truncate">Ato I: A Emboscada</span>
+                            </span>
+                        </div>
+                        <div class="pl-4 space-y-0.5">
+                            <button class="w-full text-left px-2 py-1 rounded text-[11px] text-white bg-mistic-panelBg/70 flex items-center space-x-1.5">
+                                <i class="fa-solid fa-align-left text-arcane-500"></i>
+                                <span class="truncate">1.1 A Estrada de Ferro</span>
+                            </button>
+                            <button class="w-full text-left px-2 py-1 rounded text-[11px] text-gray-500 hover:text-gray-300 flex items-center space-x-1.5">
+                                <i class="fa-solid fa-align-left"></i>
+                                <span class="truncate">1.2 O Acampamento</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button class="flex items-center space-x-2 text-left px-2 py-1.5 rounded text-xs text-gray-400 hover:text-white hover:bg-mistic-panelBg transition-all">
+                        <i class="fa-solid fa-folder text-gray-600"></i>
+                        <span class="truncate font-semibold">Ato II: A Caverna</span>
+                    </button>
+
+                    <button class="mt-4 flex items-center justify-center space-x-1.5 border border-dashed border-mistic-border hover:border-arcane-500 text-[10px] text-gray-400 hover:text-white px-2 py-2 rounded transition-all">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Adicionar Capítulo</span>
+                    </button>
+                </div>
+
+                <!-- Editor de Texto de Campanha (Simulado) -->
+                <div class="flex-grow p-6 overflow-y-auto bg-mistic-darkBg" id="editor-container">
+                    <input type="text" value="Cena 1.1: A Estrada de Ferro" class="w-full bg-transparent border-none text-white text-2xl font-serif-arcane font-bold focus:outline-none mb-6">
+                    
+                    <div class="prose prose-invert text-gray-300 max-w-none text-sm leading-relaxed space-y-4">
+                        <p>
+                            A viagem a partir de Neverwinter tem sido pacífica, mas as carretas estão pesadas. Vocês foram contratados pelo anão Gundren Rockseeker para escoltar uma carga de provisões até a colônia mineradora de Phandalin.
+                        </p>
+                        <p>
+                            Conforme o sol começa a se pôr atrás das colinas arborizadas, o caminho estreito e esburacado revela sinais de perigo. Duas carcaças de cavalos mortos bloqueiam a passagem, com flechas de penas pretas cravadas em seus flancos.
+                        </p>
+                        
+                        <!-- Elemento Inserido pela IA (Bloco de Desafio) -->
+                        <div id="inserted-combat-block" class="my-6 p-5 rounded-lg bg-mistic-panelBg border-l-4 border-mistic-gold shadow-lg relative group transition-all duration-300">
+                            <div class="absolute right-3 top-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button class="text-xs text-red-500 hover:text-red-400" onclick="removeCombatBlock()"><i class="fa-solid fa-trash-can"></i></button>
+                            </div>
+                            <div class="flex items-center space-x-2 text-mistic-gold font-serif-arcane text-xs uppercase tracking-widest mb-2">
+                                <i class="fa-solid fa-skull-crossbones"></i>
+                                <span>Encontro de Combate Ativo (D&D 5e)</span>
+                            </div>
+                            <h4 class="text-white font-bold text-base mb-1">Goblins de Emboscada (Nível de Desafio: 1/2)</h4>
+                            <p class="text-xs text-gray-400 mb-4" id="combat-context-desc">4 Goblins armados com arcos curtos e cimitarras escondidos sob as folhagens na estrada de ferro florestal abandonada.</p>
+                            
+                            <div class="grid grid-cols-2 gap-2 text-xs mb-4">
+                                <div class="bg-mistic-darkBg p-2 rounded border border-mistic-border">
+                                    <span class="text-[10px] text-gray-500 block uppercase">Iniciativa Média</span>
+                                    <span class="text-white font-semibold font-mono">15</span>
+                                </div>
+                                <div class="bg-mistic-darkBg p-2 rounded border border-mistic-border">
+                                    <span class="text-[10px] text-gray-500 block uppercase">PV de cada Gob</span>
+                                    <span class="text-white font-semibold font-mono">7 HP</span>
+                                </div>
+                            </div>
+
+                            <!-- NOVA INTERAÇÃO: Ponte Contextual para Geração do Mapa -->
+                            <div class="border-t border-mistic-border/40 pt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                                <span class="text-[10px] text-gray-500 italic"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>IA detectou ambientação de floresta neblinosa</span>
+                                <button onclick="generateMapDirectlyFromCombat()" class="text-xs font-semibold bg-gradient-to-r from-arcane-600 to-arcane-700 hover:from-arcane-500 hover:to-arcane-600 text-white px-3 py-1.5 rounded shadow-lg shadow-arcane-600/10 flex items-center justify-center space-x-2 transition-all hover:-translate-y-0.5 active:translate-y-0">
+                                    <i class="fa-solid fa-map-location-dot"></i>
+                                    <span>Gerar Mapa Tático Deste Combate</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <p class="text-gray-500 italic border-l-2 border-mistic-border pl-3">
+                            (Dica para o Mestre: Peça um teste de Sabedoria [Percepção] Passiva CD 15 para os heróis não serem surpreendidos pela emboscada goblin.)
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIVIDER / RESIZER BAR (Arrastável via JS) -->
+        <div id="resize-handle" class="w-1 bg-mistic-border hover:bg-arcane-500 cursor-col-resize flex items-center justify-center transition-colors h-full relative z-10">
+            <div class="absolute w-4 h-8 bg-mistic-panelBg border border-mistic-border rounded-full flex items-center justify-center text-[8px] text-gray-500 hover:text-white">
+                <i class="fa-solid fa-ellipsis-vertical"></i>
+            </div>
+        </div>
+
+        <!-- PAINEL DIREITO: O Copiloto de IA (Biblioteca, Fichas, Mapas, Chat RAG) -->
+        <div id="right-panel" class="w-1/2 flex flex-col bg-mistic-panelBg overflow-hidden h-full relative">
+            <!-- Skeleton Loader Simulado -->
+            <div id="right-skeleton" class="skeleton-loader-container">
+                <div class="h-10 w-full skeleton-shimmer rounded-full mb-4"></div>
+                <div class="h-24 w-full skeleton-shimmer rounded mb-4"></div>
+                <div class="h-24 w-full skeleton-shimmer rounded"></div>
+                <div class="h-10 w-full skeleton-shimmer rounded-full mt-auto"></div>
+            </div>
+            
+            <!-- Controle de Contexto / Foco da IA (Mana do Sistema) -->
+            <div class="bg-arcane-900/10 border-b border-mistic-border px-6 py-2 flex items-center justify-between text-xs shrink-0">
+                <div class="flex items-center space-x-2">
+                    <span class="text-gray-400">Foco do Grimório (Milvus):</span>
+                    <div class="flex items-center space-x-1">
+                        <!-- Barra de progresso de Memória -->
+                        <div class="w-24 bg-mistic-darkBg h-2 rounded-full border border-mistic-border overflow-hidden">
+                            <div class="bg-arcane-500 h-full w-[60%]"></div>
+                        </div>
+                        <span class="font-bold text-arcane-500">60%</span>
+                    </div>
+                </div>
+                <!-- Módulos de Contexto Ativos -->
+                <div class="flex items-center space-x-1.5" id="context-modules">
+                    <span class="bg-arcane-900/30 text-[10px] text-arcane-400 px-2 py-0.5 rounded border border-arcane-700/30 flex items-center space-x-1">
+                        <i class="fa-solid fa-book-bookmark"></i>
+                        <span>Livro do Jogador (D&D 5e)</span>
+                    </span>
+                    <button class="text-gray-500 hover:text-white transition-colors" title="Gerenciar Fontes do Milvus" onclick="toggleSourcesModal()">
+                        <i class="fa-solid fa-gear"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navegação por Abas do Assistente -->
+            <div class="border-b border-mistic-border flex bg-mistic-panelBg shrink-0">
+                <button onclick="switchTab('tab-chat')" id="btn-tab-chat" class="flex-1 py-3 text-sm font-semibold border-b-2 border-arcane-500 text-white flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-comments"></i>
+                    <span>Chat Contextual</span>
+                </button>
+                <button onclick="switchTab('tab-sheet')" id="btn-tab-sheet" class="flex-1 py-3 text-sm font-semibold border-b-2 border-transparent text-gray-500 hover:text-gray-300 flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-address-card"></i>
+                    <span>Motor de Fichas</span>
+                </button>
+                <button onclick="switchTab('tab-map')" id="btn-tab-map" class="flex-1 py-3 text-sm font-semibold border-b-2 border-transparent text-gray-500 hover:text-gray-300 flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-map"></i>
+                    <span>Cartógrafo</span>
+                </button>
+            </div>
+
+            <!-- ABA 1: CHAT CONTEXTUAL (RAG) -->
+            <div id="tab-chat" class="flex-grow flex flex-col overflow-hidden">
+                <!-- Área de Mensagens -->
+                <div class="flex-grow p-6 overflow-y-auto space-y-4" id="chat-messages">
+                    
+                    <!-- Mensagem do Sistema / Boas-vindas -->
+                    <div class="flex space-x-3 max-w-[85%]">
+                        <div class="w-7 h-7 rounded-full bg-arcane-900 border border-arcane-600 flex items-center justify-center text-arcane-500 text-[10px] shrink-0">
+                            <i class="fa-solid fa-ghost"></i>
+                        </div>
+                        <div class="bg-mistic-darkBg p-3.5 rounded border border-mistic-border text-xs leading-relaxed">
+                            <p class="text-gray-400 font-semibold font-serif-arcane mb-1 text-white">Copiloto Arcano</p>
+                            Saudações, Mestre! Estou conectado à sua biblioteca vetorial no **Milvus**. No momento, estou focando no **Manual do Jogador D&D 5e** (regras) e no seu capítulo **1.1 A Estrada de Ferro**. O que quer criar ou consultar agora?
+                        </div>
+                    </div>
+
+                    <!-- Mensagem Enviada (Exemplo) -->
+                    <div class="flex space-x-3 max-w-[85%] ml-auto justify-end">
+                        <div class="bg-arcane-900/40 p-3.5 rounded border border-arcane-700/30 text-xs leading-relaxed">
+                            <p class="text-arcane-400 font-semibold mb-1 text-right">Mestre (Você)</p>
+                            Gere uma emboscada de nível baixo para colocar na estrada de Neverwinter. Quero que envolva goblins.
+                        </div>
+                        <div class="w-7 h-7 rounded-full bg-arcane-600 flex items-center justify-center text-white text-[10px] shrink-0">
+                            DM
+                        </div>
+                    </div>
+
+                    <!-- Resposta da IA com Tags de Origem Milvus (Simulado) -->
+                    <div class="flex space-x-3 max-w-[85%]">
+                        <div class="w-7 h-7 rounded-full bg-arcane-900 border border-arcane-600 flex items-center justify-center text-arcane-500 text-[10px] shrink-0">
+                            <i class="fa-solid fa-ghost"></i>
+                        </div>
+                        <div class="bg-mistic-darkBg p-3.5 rounded border border-mistic-border text-xs leading-relaxed space-y-3">
+                            <p class="text-gray-400 font-semibold font-serif-arcane text-white">Copiloto Arcano</p>
+                            <p>Encontrei as diretrizes para encontros selvagens de goblins no manual de regras. Criei uma emboscada balanceada para 4 personagens de nível 1.</p>
+                            
+                            <!-- Bloco Visual de Encontro -->
+                            <div class="p-3 bg-mistic-panelBg border border-mistic-border rounded space-y-1.5">
+                                <p class="font-bold text-white">"A Emboscada dos Salteadores" (Nível 1)</p>
+                                <p class="text-gray-400 text-[11px]">4 Goblins posicionados em terreno acidentado com bônus de cobertura.</p>
+                                <button onclick="injectCombatBlock()" class="mt-2 text-[10px] bg-arcane-600 hover:bg-arcane-700 text-white px-2 py-1 rounded transition-colors flex items-center space-x-1">
+                                    <i class="fa-solid fa-circle-arrow-left"></i>
+                                    <span>Inserir no Editor</span>
+                                </button>
+                            </div>
+
+                            <!-- Tags de Origem do RAG -->
+                            <div class="pt-2 border-t border-mistic-border/40 flex flex-wrap items-center gap-1.5 text-[9px] text-gray-500">
+                                <span><i class="fa-solid fa-magnifying-glass"></i> Fontes Milvus:</span>
+                                <span class="bg-mistic-panelBg border border-mistic-border text-gray-400 px-1.5 py-0.5 rounded cursor-pointer hover:border-arcane-500 hover:text-white transition-all group relative">
+                                    📕 Manual do Jogador p.195
+                                    <!-- Tooltip de Match Semântico -->
+                                    <span class="absolute bottom-full left-0 mb-1 w-48 bg-mistic-panelBg border border-arcane-600 text-gray-300 p-2 rounded text-[10px] leading-tight hidden group-hover:block shadow-2xl z-20">
+                                        <strong>Match de Busca:</strong> "Regras para surpresa no início de um combate..." (Pontuação Milvus: 0.92)
+                                    </span>
+                                </span>
+                                <span class="bg-mistic-panelBg border border-mistic-border text-gray-400 px-1.5 py-0.5 rounded cursor-pointer hover:border-arcane-500 hover:text-white transition-all">
+                                    📗 Guia de Monstros p.42
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Loading State para Interatividade (Oculto Inicialmente) -->
+                    <div id="ai-loading" class="flex space-x-3 max-w-[85%] hidden">
+                        <div class="w-7 h-7 rounded-full bg-arcane-900 border border-arcane-600 flex items-center justify-center text-arcane-500 text-[10px] shrink-0 animate-spin">
+                            <i class="fa-solid fa-spinner"></i>
+                        </div>
+                        <div class="bg-mistic-darkBg p-3.5 rounded border border-mistic-border text-xs flex items-center space-x-2">
+                            <span class="text-gray-400 italic" id="loading-text">Sintonizando os planos planares...</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Input de Envio de Chat -->
+                <div class="p-4 bg-mistic-darkBg border-t border-mistic-border shrink-0">
+                    <div class="relative flex items-center">
+                        <textarea id="chat-input" placeholder="Pergunte sobre regras, NPCs ou escreva sua história cooperativamente..." rows="1" class="w-full bg-mistic-panelBg border border-mistic-border focus:border-arcane-500 focus:outline-none rounded px-4 py-3 text-xs text-white placeholder-gray-500 resize-none pr-12"></textarea>
+                        <button onclick="handleSendMessage()" class="absolute right-3 text-arcane-500 hover:text-arcane-400 transition-colors">
+                            <i class="fa-solid fa-paper-plane text-base"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA 2: MOTOR DE FICHAS (Agnóstico via Template Layout) -->
+            <div id="tab-sheet" class="flex-grow p-6 overflow-y-auto space-y-6 hidden">
+                <div>
+                    <h3 class="font-serif-arcane text-sm font-bold text-white tracking-wide mb-1">Mapeamento de Sistema Agnóstico</h3>
+                    <p class="text-xs text-gray-500">Carregue ou selecione um layout de ficha (ex: Firecast JSON) e use a inteligência do Gemini para preencher os dados.</p>
+                </div>
+
+                <!-- Configurações de Template -->
+                <div class="space-y-3 bg-mistic-darkBg p-4 rounded border border-mistic-border text-xs">
+                    <div>
+                        <label class="block text-gray-400 font-semibold mb-1">Selecione o Sistema / Layout:</label>
+                        <select class="w-full bg-mistic-panelBg border border-mistic-border text-gray-300 rounded px-3 py-2 focus:border-arcane-500 focus:outline-none">
+                            <option value="dnd5e">Dungeons & Dragons 5e (Padrão)</option>
+                            <option value="tormenta20">Tormenta 20 (Customizado por JSON)</option>
+                            <option value="cthulhu">Chamado de Cthulhu (Ficha de Sanidade)</option>
+                        </select>
+                    </div>
+                    <div class="border-t border-mistic-border/40 pt-3 flex items-center justify-between">
+                        <span class="text-gray-500 text-[10px]">Layout importado por: `mestre_123_t20.json`</span>
+                        <button class="text-arcane-500 hover:text-white transition-colors text-[10px] flex items-center space-x-1">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span>Importar Novo Layout</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Formulador de Parâmetros de NPC -->
+                <div class="space-y-4">
+                    <h4 class="text-xs font-bold font-serif-arcane text-mistic-gold uppercase tracking-wider">Criador de Ameaças Rápido</h4>
+                    
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div>
+                            <label class="block text-gray-400 font-semibold mb-1">Nome/Conceito:</label>
+                            <input type="text" id="npc-concept" placeholder="Ex: Xamã Goblin" class="w-full bg-mistic-darkBg border border-mistic-border text-white rounded px-3 py-2 focus:border-arcane-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-gray-400 font-semibold mb-1">Margem de Poder (ND/Nível):</label>
+                            <input type="text" id="npc-level" placeholder="Ex: ND 1, Nível 3" class="w-full bg-mistic-darkBg border border-mistic-border text-white rounded px-3 py-2 focus:border-arcane-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <button onclick="simulateGenerateNpc()" class="w-full bg-arcane-600 hover:bg-arcane-700 text-white font-semibold py-2 rounded text-xs transition-colors flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>Invocar Bloco de Estatísticas (IA)</span>
+                    </button>
+                </div>
+
+                <!-- Preview de Ficha Gerada (Simulada) -->
+                <div id="simulated-sheet" class="hidden border border-mistic-border bg-mistic-darkBg rounded p-4 space-y-4 text-xs transition-all duration-300">
+                    <div class="flex justify-between items-start border-b border-mistic-border/40 pb-2">
+                        <div>
+                            <h4 class="font-bold text-white text-sm" id="sheet-name">Gargrak, o Xamã</h4>
+                            <span class="text-[10px] text-gray-500">Mapeado pelo Layout do Sistema</span>
+                        </div>
+                        <span class="bg-mistic-gold/20 text-mistic-gold border border-mistic-gold/30 px-1.5 py-0.5 rounded text-[9px] uppercase font-bold" id="sheet-cr">ND 1</span>
+                    </div>
+
+                    <!-- Retrato do NPC com Botão de Projeção Física -->
+                    <div class="flex items-center space-x-3 bg-mistic-panelBg p-2 rounded border border-mistic-border">
+                        <img id="npc-portrait" src="https://images.unsplash.com/photo-1618336753974-aae8e04506aa?q=80&w=200&auto=format&fit=crop" class="w-12 h-12 object-cover rounded border border-mistic-border" onerror="this.src='https://placehold.co/100x100/15151e/8b5cf6?text=NPC'">
+                        <div class="flex-grow">
+                            <p class="text-[9px] text-gray-500 font-bold uppercase tracking-wider">Visual do Personagem</p>
+                            <button onclick="projectActiveNpc()" class="mt-1 text-[9px] bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded transition-all flex items-center space-x-1">
+                                <i class="fa-solid fa-display"></i>
+                                <span>Projetar Retrato na Mesa</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 font-mono text-center">
+                        <div class="bg-mistic-panelBg p-2 rounded border border-mistic-border">
+                            <span class="text-[10px] text-gray-500 block">FORÇA</span>
+                            <span class="text-white text-xs font-bold">8 (-1)</span>
+                        </div>
+                        <div class="bg-mistic-panelBg p-2 rounded border border-mistic-border">
+                            <span class="text-[10px] text-gray-500 block">DESTREZA</span>
+                            <span class="text-white text-xs font-bold">14 (+2)</span>
+                        </div>
+                        <div class="bg-mistic-panelBg p-2 rounded border border-mistic-border">
+                            <span class="text-[10px] text-gray-500 block">SABEDORIA</span>
+                            <span class="text-white text-xs font-bold">15 (+2)</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="text-[10px] text-gray-500 uppercase block font-semibold mb-1">Ações Mapeadas do Prompt</span>
+                        <div class="bg-mistic-panelBg p-2 rounded border border-mistic-border text-[11px] text-gray-300 leading-relaxed">
+                            <strong>Toque Ácido (Cajado):</strong> +4 para atingir, dano 1d6+2 ácido. Se acertar, o alvo perde 1 ponto de armadura por 1 rodada.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA 3: CARTÓGRAFO DE IMAGEM (Geração de Mapas via API) -->
+            <div id="tab-map" class="flex-grow p-6 overflow-y-auto space-y-6 hidden">
+                <div>
+                    <h3 class="font-serif-arcane text-sm font-bold text-white tracking-wide mb-1">Conjuração Cartográfica</h3>
+                    <p class="text-xs text-gray-500">Gere mapas táticos estáticos em 2D usando inputs visuais traduzidos em prompts perfeitos para APIs de imagem.</p>
+                </div>
+
+                <!-- Formulador de Parâmetros de Imagem -->
+                <div class="space-y-4 text-xs">
+                    <div>
+                        <label class="block text-gray-400 font-semibold mb-1.5">Estilo Artístico:</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button id="style-ink" onclick="selectMapStyle(this, 'ink')" class="map-style-btn p-2 rounded bg-mistic-darkBg border border-arcane-500 text-white font-medium text-center transition-all">Ink & Paper (P&B)</button>
+                            <button id="style-digital" onclick="selectMapStyle(this, 'digital')" class="map-style-btn p-2 rounded bg-mistic-darkBg border border-mistic-border text-gray-400 font-medium text-center hover:border-arcane-500/50 transition-all">Pintura Digital</button>
+                            <button id="style-iso" onclick="selectMapStyle(this, 'isometric')" class="map-style-btn p-2 rounded bg-mistic-darkBg border border-mistic-border text-gray-400 font-medium text-center hover:border-arcane-500/50 transition-all">Foto Isométrica</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-gray-400 font-semibold mb-1">Tipo de Terreno:</label>
+                            <select id="map-terrain" class="w-full bg-mistic-darkBg border border-mistic-border text-gray-300 rounded px-3 py-2 focus:border-arcane-500 focus:outline-none">
+                                <option value="floresta">Estrada de Floresta</option>
+                                <option value="masmorra">Masmorra de Pedra</option>
+                                <option value="caverna">Caverna de Gelo/Cristal</option>
+                                <option value="taverna">Interior de Taverna</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-gray-400 font-semibold mb-1">Iluminação / Clima:</label>
+                            <select id="map-lighting" class="w-full bg-mistic-darkBg border border-mistic-border text-gray-300 rounded px-3 py-2 focus:border-arcane-500 focus:outline-none">
+                                <option value="noturno">Névoa Noturna</option>
+                                <option value="solar">Ensolarado</option>
+                                <option value="antorchas">Sombras de Tochas</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-400 font-semibold mb-1">Elementos Adicionais (Prompt de IA):</label>
+                        <textarea id="map-prompt" placeholder="Descreva objetos de cena específicos, ex: uma carruagem capotada, crânios na fogueira..." rows="2" class="w-full bg-mistic-darkBg border border-mistic-border focus:border-arcane-500 focus:outline-none rounded px-3 py-2 text-xs text-white placeholder-gray-500 resize-none"></textarea>
+                    </div>
+
+                    <button id="btn-render-map" onclick="simulateGenerateMap()" class="w-full bg-arcane-600 hover:bg-arcane-700 text-white font-semibold py-2 rounded text-xs transition-colors flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-compass-drafting"></i>
+                        <span>Renderizar Mapa da Batalha (API)</span>
+                    </button>
+                </div>
+
+                <!-- Loading do Mapa (Nova Interação visual de Feedback) -->
+                <div id="map-rendering-loading" class="hidden border border-mistic-border bg-mistic-darkBg rounded p-8 text-center flex flex-col items-center justify-center space-y-3">
+                    <div class="w-10 h-10 rounded-full border-4 border-t-arcane-500 border-mistic-border animate-spin"></div>
+                    <p class="text-xs text-gray-400 italic font-mono" id="map-rendering-text">Projetando linhas topográficas...</p>
+                </div>
+
+                <!-- Preview de Mapa Gerado -->
+                <div id="simulated-map" class="hidden border border-mistic-border bg-mistic-darkBg rounded p-4 space-y-4 text-xs transition-all duration-300">
+                    <span class="text-[10px] text-gray-500 uppercase font-bold block mb-1">Cartografia Renderizada (Simulada)</span>
+                    <!-- Imagem Simulada com Grid de RPG Overlay -->
+                    <div class="relative rounded overflow-hidden aspect-video border border-mistic-border shadow-inner">
+                        <!-- Imagem do Unsplash que simula um mapa tático de floresta enevoada ou estrada de ferro -->
+                        <img id="battlemap-img" src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?q=80&w=600&auto=format&fit=crop" alt="Battlemap" class="w-full h-full object-cover">
+                        <!-- Grade Quadriculada RPG (CSS Grid overlay) -->
+                        <div class="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.07)_1px,transparent_1px)] bg-[size:25px_25px]"></div>
+                        <!-- Marca de Grid Ativo -->
+                        <span class="absolute top-2 right-2 bg-black/80 text-arcane-500 px-1.5 py-0.5 rounded text-[8px] font-bold border border-arcane-700/50 flex items-center space-x-1">
+                            <i class="fa-solid fa-border-all"></i>
+                            <span>Grid Tático 1,5m Ativo</span>
+                        </span>
+                    </div>
+
+                    <!-- PAINEL DE CONFIGURAÇÕES DE TRANSMISSÃO DE TELA (Novo) -->
+                    <div class="bg-mistic-panelBg p-3 rounded border border-mistic-border space-y-3">
+                        <div class="flex items-center justify-between text-[10px] text-gray-400 font-semibold border-b border-mistic-border/40 pb-2">
+                            <span><i class="fa-solid fa-sliders text-arcane-500 mr-1.5"></i>CONTROLE DE PROJEÇÃO DA TV (PRESENCIAL)</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <!-- Toggle Grid -->
+                            <button onclick="toggleProjectionGrid()" class="bg-mistic-darkBg border border-mistic-border hover:border-arcane-500 text-[10px] text-gray-300 py-1.5 px-2 rounded flex flex-col items-center justify-center space-y-1 transition-all">
+                                <i id="dm-grid-icon" class="fa-solid fa-border-all text-arcane-500 text-sm"></i>
+                                <span id="dm-grid-text" class="font-semibold text-[9px]">Grid: Ligado</span>
+                            </button>
+                            <!-- Rotate -->
+                            <button onclick="rotateProjection()" class="bg-mistic-darkBg border border-mistic-border hover:border-arcane-500 text-[10px] text-gray-300 py-1.5 px-2 rounded flex flex-col items-center justify-center space-y-1 transition-all">
+                                <i class="fa-solid fa-rotate-right text-sm text-mistic-gold"></i>
+                                <span id="dm-rot-text" class="font-semibold text-[9px]">Girar: 0°</span>
+                            </button>
+                            <!-- Viewport Scale Mode -->
+                            <button onclick="toggleProjectionScale()" class="bg-mistic-darkBg border border-mistic-border hover:border-arcane-500 text-[10px] text-gray-300 py-1.5 px-2 rounded flex flex-col items-center justify-center space-y-1 transition-all">
+                                <i id="dm-scale-icon" class="fa-solid fa-maximize text-sm text-emerald-500"></i>
+                                <span id="dm-scale-text" class="font-semibold text-[9px]">Enquadrar</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-2 justify-end items-center flex-wrap gap-y-2">
+                        <button class="bg-mistic-panelBg border border-mistic-border text-gray-400 hover:text-white px-2.5 py-1.5 rounded text-[10px] flex items-center space-x-1">
+                            <i class="fa-solid fa-download"></i>
+                            <span>JPG</span>
+                        </button>
+                        <!-- BOTÃO NOVO: Projetar no Monitor Secundário -->
+                        <button onclick="projectActiveMap()" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold px-2.5 py-1.5 rounded text-[10px] flex items-center space-x-1 shadow-lg shadow-emerald-950/30 transition-all hover:-translate-y-0.5 active:translate-y-0">
+                            <i class="fa-solid fa-display"></i>
+                            <span>Projetar (Mesa/TV)</span>
+                        </button>
+                        <button class="bg-arcane-600 hover:bg-arcane-700 text-white px-2.5 py-1.5 rounded text-[10px] flex items-center space-x-1">
+                            <i class="fa-solid fa-share-nodes"></i>
+                            <span>Na Mesa</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- MODAL DE GESTÃO DE FONTES DO MILVUS -->
+    <div id="sources-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+        <div class="bg-mistic-panelBg border border-mistic-border rounded-lg max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-mistic-border pb-3">
+                <h3 class="font-serif-arcane text-md font-bold text-white flex items-center space-x-2">
+                    <i class="fa-solid fa-database text-arcane-500"></i>
+                    <span>Fontes Ativas no Milvus</span>
+                </h3>
+                <button onclick="toggleSourcesModal()" class="text-gray-500 hover:text-white transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <p class="text-xs text-gray-400 leading-relaxed">
+                Selecione os livros digitais e dados indexados no banco vetorial que alimentarão as respostas do Gemini.
+            </p>
+
+            <div class="space-y-2 max-h-60 overflow-y-auto">
+                <!-- Fonte 1 -->
+                <div class="flex items-center justify-between p-3 rounded bg-mistic-darkBg border border-mistic-border">
+                    <div class="flex items-center space-x-3">
+                        <i class="fa-solid fa-book text-arcane-500 text-sm"></i>
+                        <div>
+                            <p class="text-xs font-semibold text-white">Manual do Jogador (D&D 5e)</p>
+                            <span class="text-[9px] text-gray-500">Capítulos: Combate, Magia, Equipamentos</span>
+                        </div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" checked class="sr-only peer" onchange="toggleCheckbox(this)">
+                        <div class="w-9 h-5 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-arcane-600"></div>
+                    </label>
+                </div>
+
+                <!-- Fonte 2 -->
+                <div class="flex items-center justify-between p-3 rounded bg-mistic-darkBg border border-mistic-border">
+                    <div class="flex items-center space-x-3">
+                        <i class="fa-solid fa-book text-emerald-500 text-sm"></i>
+                        <div>
+                            <p class="text-xs font-semibold text-white">Guia de Monstros (D&D 5e)</p>
+                            <span class="text-[9px] text-gray-500">Capítulos: Bestas e Goblins</span>
+                        </div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" class="sr-only peer" onchange="toggleCheckbox(this)">
+                        <div class="w-9 h-5 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-arcane-600"></div>
+                    </label>
+                </div>
+
+                <!-- Fonte 3 -->
+                <div class="flex items-center justify-between p-3 rounded bg-mistic-darkBg border border-mistic-border">
+                    <div class="flex items-center space-x-3">
+                        <i class="fa-solid fa-scroll text-mistic-gold text-sm"></i>
+                        <div>
+                            <p class="text-xs font-semibold text-white">Minhas Anotações de Mesa</p>
+                            <span class="text-[9px] text-gray-500">Notas sobre NPCs e Lore da Cidade</span>
+                        </div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" checked class="sr-only peer" onchange="toggleCheckbox(this)">
+                        <div class="w-9 h-5 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-arcane-600"></div>
+                    </label>
+                </div>
+            </div>
+
+            <button onclick="toggleSourcesModal()" class="w-full bg-arcane-600 hover:bg-arcane-700 text-white font-semibold py-2 rounded text-xs transition-colors">
+                Atualizar Memória da IA
+            </button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT: Lógica de Interatividade do Protótipo -->
+    <script>
+        // 1. Controle de Divisão Ajustável (Split-Screen Resizer)
+        const container = document.getElementById('workspace-container');
+        const leftPanel = document.getElementById('left-panel');
+        const rightPanel = document.getElementById('right-panel');
+        const resizeHandle = document.getElementById('resize-handle');
+
+        let isResizing = false;
+
+        resizeHandle.addEventListener('mousedown', (e) => {
+            isResizing = true;
+            document.body.style.cursor = 'col-resize';
+            document.body.style.userSelect = 'none';
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isResizing) return;
+            const containerWidth = container.offsetWidth;
+            const mouseX = e.clientX - container.getBoundingClientRect().left;
+            
+            // Define limites para as colunas não sumirem totalmente (min 20%, max 80%)
+            const leftWidthPercent = (mouseX / containerWidth) * 100;
+            if (leftWidthPercent > 20 && leftWidthPercent < 80) {
+                leftPanel.style.width = `${leftWidthPercent}%`;
+                rightPanel.style.width = `${100 - leftWidthPercent}%`;
+            }
+        });
+
+        document.addEventListener('mouseup', () => {
+            if (isResizing) {
+                isResizing = false;
+                document.body.style.cursor = 'default';
+                document.body.style.userSelect = 'auto';
+            }
+        });
+
+        let playerWindow = null;
+        let projGridActive = true;
+        let projRotation = 0;
+        let projScaleMode = 'contain'; // 'contain' (Ajustar/Enquadrar) ou 'cover' (Preencher/Full)
+        let activeAssetType = "map"; // "map" ou "portrait"
+
+        // Sistema de Temas Dinâmicos
+        function setTheme(themeName) {
+            const htmlElement = document.documentElement;
+            const btnMistico = document.getElementById('btn-mistico');
+            const btnTerror = document.getElementById('btn-terror');
+            
+            if (themeName === 'mistico') {
+                htmlElement.className = 'theme-mistico';
+                btnMistico.className = "px-3 py-1 rounded-full font-semibold transition-all bg-purple-600/30 text-purple-300 border border-purple-500/20";
+                btnTerror.className = "px-3 py-1 rounded-full font-semibold transition-all text-gray-500 hover:text-gray-300";
+            } else {
+                htmlElement.className = 'theme-terror';
+                btnTerror.className = "px-3 py-1 rounded-full font-semibold transition-all bg-red-600/30 text-red-300 border border-red-500/20";
+                btnMistico.className = "px-3 py-1 rounded-full font-semibold transition-all text-gray-500 hover:text-gray-300";
+            }
+        }
+
+        // Simulação do Fluxo de Carregamento (Splash e Skeletons)
+        window.addEventListener('DOMContentLoaded', () => {
+            const splash = document.getElementById('splash-screen');
+            const leftSkeleton = document.getElementById('left-skeleton');
+            const rightSkeleton = document.getElementById('right-skeleton');
+            const splashText = document.getElementById('splash-loading-text');
+
+            const steps = [
+                "Indexando manuais no Milvus...",
+                "Carregando Assemblies de .NET 10...",
+                "Renderizando Grid com Blazor WASM..."
+            ];
+            
+            let stepIdx = 0;
+            const splashInterval = setInterval(() => {
+                if (splashText) {
+                    splashText.innerText = steps[stepIdx];
+                    stepIdx = (stepIdx + 1) % steps.length;
+                }
+            }, 800);
+
+            // Fase 1: Splash Screen por 2.5 segundos
+            setTimeout(() => {
+                clearInterval(splashInterval);
+                if (splash) {
+                    splash.classList.add('opacity-0');
+                    // Aguarda a transição terminar antes de ocultar fisicamente
+                    setTimeout(() => splash.style.display = 'none', 700);
+                }
+                
+                // Fase 2: Skeleton Loaders rodam por mais 1.5 segundos
+                setTimeout(() => {
+                    if (leftSkeleton) leftSkeleton.classList.add('opacity-0');
+                    if (rightSkeleton) rightSkeleton.classList.add('opacity-0');
+                    setTimeout(() => {
+                        if (leftSkeleton) leftSkeleton.style.display = 'none';
+                        if (rightSkeleton) rightSkeleton.style.display = 'none';
+                    }, 500);
+                }, 1500);
+            }, 2500);
+        });
+
+        /**
+         * Abre ou atualiza uma janela limpa e dedicada para o segundo monitor dos jogadores.
+         */
+        function projectToPlayers(imageUrl, titleText, assetType = "map") {
+            const windowTitle = titleText || "Mundo Arcano — Projeção do Jogador";
+            activeAssetType = assetType;
+            
+            // Se a janela já existe e está aberta, atualiza a imagem e o título sem recarregar a janela
+            if (playerWindow && !playerWindow.closed) {
+                const projectedImg = playerWindow.document.getElementById('projected-asset');
+                const titleNode = playerWindow.document.getElementById('projected-title');
+                
+                if (projectedImg && titleNode) {
+                    // Transição suave de opacidade
+                    projectedImg.style.opacity = '0';
+                    setTimeout(() => {
+                        projectedImg.src = imageUrl;
+                        titleNode.innerText = windowTitle;
+                        projectedImg.style.opacity = '1';
+                        // Sincroniza estados após a imagem ser carregada
+                        syncProjectionState();
+                    }, 300);
+                }
+                playerWindow.focus();
+                return;
+            }
+
+            // Caso contrário, cria uma nova janela configurada para ser "borderless-like"
+            const features = "width=1280,height=720,menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=no";
+            playerWindow = window.open("", "MundoArcanoProjetor", features);
+
+            if (!playerWindow) {
+                // Alerta suave e não invasivo caso o pop-up seja bloqueado
+                appendChatMessage("Copiloto Arcano", "⚠️ **Pop-up Bloqueado!** Ative a permissão de pop-ups no navegador para permitir que a tela dos jogadores (segundo monitor) se abra automaticamente.", false);
+                return;
+            }
+
+            // Escreve a casca estruturada da tela dos jogadores (CSS customizado imersivo)
+            playerWindow.document.write(`
+                <!DOCTYPE html>
+                <html lang="pt-BR">
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <title>\${windowTitle}</title>
+                    <script src="https://cdn.tailwindcss.com"><\/script>
+                    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
+                    <style>
+                        body {
+                            background-color: #06060a;
+                            overflow: hidden;
+                        }
+                        .font-serif-arcane {
+                            font-family: 'Cinzel', serif;
+                        }
+                        #projected-asset {
+                            transition: transform 0.4s ease-in-out, opacity 0.3s ease;
+                        }
+                        /* Vinheta sombria em volta da tela para esconder bordas físicas da TV na mesa */
+                        .shadow-vignette {
+                            position: absolute;
+                            inset: 0;
+                            box-shadow: inset 0 0 100px rgba(0,0,0,0.95);
+                            pointer-events: none;
+                            z-index: 5;
+                        }
+                        /* Grid tático flexível adaptado para miniaturas físicas de RPG na mesa */
+                        .grid-overlay {
+                            position: absolute;
+                            inset: 0;
+                            background-image: 
+                                linear-gradient(to right, rgba(255, 255, 255, 0.15) 1px, transparent 1px),
+                                linear-gradient(to bottom, rgba(255, 255, 255, 0.15) 1px, transparent 1px);
+                            background-size: 50px 50px; /* Alinhamento padrão de mesa tática */
+                            pointer-events: none;
+                            z-index: 10;
+                            transition: opacity 0.3s ease;
+                        }
+                    </style>
+                </head>
+                <body class="h-screen w-screen flex flex-col justify-between items-center p-6 relative select-none">
+                    <div class="shadow-vignette"></div>
+                    
+                    <!-- Grid Tático Ativo -->
+                    <div id="projected-grid" class="grid-overlay"></div>
+
+                    <!-- Header da Projeção -->
+                    <div id="projected-header" class="w-full flex items-center justify-between text-[11px] font-semibold text-gray-500 tracking-widest font-serif-arcane z-10 transition-all">
+                        <span class="text-purple-500 font-bold">MUNDO ARCANO PRESENCIAL</span>
+                        <span id="projected-title" class="text-white">\${windowTitle}</span>
+                    </div>
+
+                    <!-- Container do Asset -->
+                    <div id="projected-container" class="flex-grow flex items-center justify-center w-full max-h-[85vh] overflow-hidden z-0 p-4 transition-all">
+                        <img id="projected-asset" src="\${imageUrl}" class="max-w-full max-h-full object-contain rounded-lg border border-purple-900/20 shadow-2xl opacity-0" onload="this.style.opacity='1'">
+                    </div>
+
+                    <!-- Footer Imersivo -->
+                    <div id="projected-footer" class="w-full text-center text-[10px] text-gray-600 tracking-widest font-serif-arcane z-10 transition-all">
+                        ROLEM SUA INICIATIVA
+                    </div>
+                </body>
+                </html>
+            `);
+            playerWindow.document.close();
+            
+            // Força a sincronização após a criação da nova janela
+            setTimeout(() => { syncProjectionState(); }, 500);
+        }
+
+        /**
+         * Sincroniza em tempo real as configurações de imagem e grid com a janela aberta dos jogadores.
+         */
+        function syncProjectionState() {
+            if (playerWindow && !playerWindow.closed) {
+                const gridNode = playerWindow.document.getElementById('projected-grid');
+                const assetNode = playerWindow.document.getElementById('projected-asset');
+                const containerNode = playerWindow.document.getElementById('projected-container');
+                const headerNode = playerWindow.document.getElementById('projected-header');
+                const footerNode = playerWindow.document.getElementById('projected-footer');
+
+                // 1. Sincroniza o Grid (Desliga se for retrato de NPC)
+                if (gridNode) {
+                    gridNode.style.opacity = (projGridActive && activeAssetType === "map") ? '1' : '0';
+                }
+
+                // 2. Sincroniza Escala, Bordas e Layout Fullscreen
+                if (assetNode && containerNode) {
+                    if (projScaleMode === 'cover') {
+                        // Modo Fullscreen esticado para cobrir tudo
+                        assetNode.className = "w-full h-full object-cover rounded-none transition-all duration-300";
+                        containerNode.className = "absolute inset-0 w-full h-full p-0 z-0";
+                        if (headerNode) headerNode.style.opacity = '0';
+                        if (footerNode) footerNode.style.opacity = '0';
+                    } else {
+                        // Modo Ajustado clássico para enquadrar perfeitamente
+                        assetNode.className = "max-w-full max-h-full object-contain rounded-lg border border-purple-900/20 shadow-2xl transition-all duration-300";
+                        containerNode.className = "flex-grow flex items-center justify-center w-full max-h-[85vh] overflow-hidden z-0 p-4 transition-all";
+                        if (headerNode) headerNode.style.opacity = '1';
+                        if (footerNode) footerNode.style.opacity = '1';
+                    }
+
+                    // 3. Sincroniza a Rotação
+                    assetNode.style.transform = `rotate(${projRotation}deg)`;
+                }
+            }
+        }
+
+        /**
+         * Alterna o estado do Grid Tático de Combate na TV
+         */
+        function toggleProjectionGrid() {
+            projGridActive = !projGridActive;
+            
+            const icon = document.getElementById('dm-grid-icon');
+            const text = document.getElementById('dm-grid-text');
+
+            if (projGridActive) {
+                icon.className = "fa-solid fa-border-all text-arcane-500 text-sm";
+                text.innerText = "Grid: Ligado";
+            } else {
+                icon.className = "fa-solid fa-border-none text-gray-500 text-sm";
+                text.innerText = "Grid: Desligado";
+            }
+            syncProjectionState();
+        }
+
+        /**
+         * Rotaciona a projeção do mapa ou do retrato (0°, 90°, 180°, 270°)
+         */
+        function rotateProjection() {
+            projRotation = (projRotation + 90) % 360;
+            document.getElementById('dm-rot-text').innerText = `Girar: ${projRotation}°`;
+            syncProjectionState();
+        }
+
+        /**
+         * Alterna entre o modo de enquadramento clássico e esticado (Preencher tela inteira)
+         */
+        function toggleProjectionScale() {
+            projScaleMode = (projScaleMode === 'contain') ? 'cover' : 'contain';
+            
+            const icon = document.getElementById('dm-scale-icon');
+            const text = document.getElementById('dm-scale-text');
+
+            if (projScaleMode === 'cover') {
+                icon.className = "fa-solid fa-compress text-sm text-amber-500";
+                text.innerText = "Tela Cheia";
+            } else {
+                icon.className = "fa-solid fa-maximize text-sm text-emerald-500";
+                text.innerText = "Enquadrar";
+            }
+            syncProjectionState();
+        }
+
+        // Helpers de projeção contextual
+        function projectActiveMap() {
+            const mapImgUrl = document.getElementById('battlemap-img').src;
+            projectToPlayers(mapImgUrl, "MAPA: A Estrada de Ferro", "map");
+        }
+
+        function projectActiveNpc() {
+            const npcImgUrl = document.getElementById('npc-portrait').src;
+            const npcName = document.getElementById('sheet-name').innerText;
+            projectToPlayers(npcImgUrl, `INIMIGO: ${npcName}`, "portrait");
+        }
+
+        // 2. Navegação de Abas do Assistente
+        function switchTab(tabId) {
+            // Oculta todas as abas
+            document.getElementById('tab-chat').classList.add('hidden');
+            document.getElementById('tab-sheet').classList.add('hidden');
+            document.getElementById('tab-map').classList.add('hidden');
+            
+            // Remove estilos ativos de todos os botões
+            document.getElementById('btn-tab-chat').className = document.getElementById('btn-tab-chat').className.replace('border-arcane-500 text-white', 'border-transparent text-gray-500');
+            document.getElementById('btn-tab-sheet').className = document.getElementById('btn-tab-sheet').className.replace('border-arcane-500 text-white', 'border-transparent text-gray-500');
+            document.getElementById('btn-tab-map').className = document.getElementById('btn-tab-map').className.replace('border-arcane-500 text-white', 'border-transparent text-gray-500');
+
+            // Ativa a aba e o botão correspondente
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById('btn-' + tabId).className = document.getElementById('btn-' + tabId).className.replace('border-transparent text-gray-500', 'border-arcane-500 text-white');
+        }
+
+        // 3. Controle do Modal do Milvus
+        function toggleSourcesModal() {
+            const modal = document.getElementById('sources-modal');
+            modal.classList.toggle('hidden');
+        }
+
+        function toggleCheckbox(checkbox) {
+            // Atualização visual de "Mana" (apenas ilustrativo)
+        }
+
+        // 4. Fluxo de Chat Cooperativo Simulado
+        function handleSendMessage() {
+            const chatInput = document.getElementById('chat-input');
+            const messageText = chatInput.value.trim();
+            if (!messageText) return;
+
+            // Append da mensagem do usuário
+            appendChatMessage("Mestre (Você)", messageText, true);
+            chatInput.value = '';
+
+            // Simula loading da IA com microcopy rotativo de RPG
+            const loadingElement = document.getElementById('ai-loading');
+            const loadingText = document.getElementById('loading-text');
+            loadingElement.classList.remove('hidden');
+            
+            const chatMessagesContainer = document.getElementById('chat-messages');
+            chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+
+            const loadings = [
+                "Traduzindo pergaminhos antigos...",
+                "Consultando o banco vetorial no Milvus...",
+                "Modelando o prompt do Gemini...",
+                "Conjurando a resposta ideal..."
+            ];
+            
+            let loadIndex = 0;
+            const loadingInterval = setInterval(() => {
+                loadIndex = (loadIndex + 1) % loadings.length;
+                loadingText.innerText = loadings[loadIndex];
+            }, 1000);
+
+            // Simula resposta após 3.5 segundos
+            setTimeout(() => {
+                clearInterval(loadingInterval);
+                loadingElement.classList.add('hidden');
+                
+                // Resposta contextual pré-definida de acordo com o input
+                let reply = "Interessante... Busquei dados nas regras ativas do Milvus. O que você acha de expandir essa área com um evento climático ou um NPC mercador que passa na estrada?";
+                if (messageText.toLowerCase().includes('monstro') || messageText.toLowerCase().includes('inimigo') || messageText.toLowerCase().includes('goblin')) {
+                    reply = "Aqui está uma ficha rápida de Goblin Xamã que encontrei nas regras. Você pode usá-lo como o líder da emboscada. Ele possui magia ácida mapeada para o sistema.";
+                }
+
+                appendChatMessage("Copiloto Arcano", reply, false);
+            }, 3500);
+        }
+
+        function appendChatMessage(sender, text, isUser) {
+            const messagesContainer = document.getElementById('chat-messages');
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `flex space-x-3 max-w-[85%] ${isUser ? 'ml-auto justify-end' : ''}`;
+            
+            const avatarHtml = isUser 
+                ? `<div class="w-7 h-7 rounded-full bg-arcane-600 flex items-center justify-center text-white text-[10px] shrink-0">DM</div>`
+                : `<div class="w-7 h-7 rounded-full bg-arcane-900 border border-arcane-600 flex items-center justify-center text-arcane-500 text-[10px] shrink-0"><i class="fa-solid fa-ghost"></i></div>`;
+            
+            const innerContentHtml = `
+                <div class="${isUser ? 'bg-arcane-900/40 border-arcane-700/30' : 'bg-mistic-darkBg border-mistic-border'} p-3.5 rounded border text-xs leading-relaxed">
+                    <p class="${isUser ? 'text-arcane-400 text-right' : 'text-gray-400 font-serif-arcane text-white'} font-semibold mb-1">${sender}</p>
+                    <p>${text}</p>
+                </div>
+            `;
+            
+            if (isUser) {
+                messageDiv.innerHTML = innerContentHtml + avatarHtml;
+            } else {
+                messageDiv.innerHTML = avatarHtml + innerContentHtml;
+            }
+            
+            // Insere antes do loading elemento
+            messagesContainer.insertBefore(messageDiv, document.getElementById('ai-loading'));
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // 5. Simular Gerador de Fichas (Agnóstico)
+        function simulateGenerateNpc() {
+            const concept = document.getElementById('npc-concept').value || "Xamã Goblin";
+            const lvl = document.getElementById('npc-level').value || "ND 1";
+            
+            document.getElementById('sheet-name').innerText = concept;
+            document.getElementById('sheet-cr').innerText = lvl;
+            
+            const card = document.getElementById('simulated-sheet');
+            card.classList.remove('hidden');
+            card.classList.add('animate-pulse');
+            setTimeout(() => { card.classList.remove('animate-pulse'); }, 1000);
+        }
+
+        // 6. Simular Cartógrafo (Mapas)
+        function selectMapStyle(button, styleKey) {
+            const buttons = document.querySelectorAll('.map-style-btn');
+            buttons.forEach(btn => {
+                btn.className = "map-style-btn p-2 rounded bg-mistic-darkBg border border-mistic-border text-gray-400 font-medium text-center hover:border-arcane-500/50 transition-all";
+            });
+            button.className = "map-style-btn p-2 rounded bg-mistic-darkBg border border-arcane-500 text-white font-medium text-center transition-all";
+        }
+
+        function simulateGenerateMap() {
+            const mapCard = document.getElementById('simulated-map');
+            const loadingCard = document.getElementById('map-rendering-loading');
+            
+            mapCard.classList.add('hidden');
+            loadingCard.classList.remove('hidden');
+
+            const steps = [
+                "Traçando relevo e árvores...",
+                "Inserindo grid tático de 1,5 metros...",
+                "Pintando texturas com IA...",
+                "Processando render final..."
+            ];
+
+            let stepIndex = 0;
+            const renderingText = document.getElementById('map-rendering-text');
+            const interval = setInterval(() => {
+                stepIndex = (stepIndex + 1) % steps.length;
+                renderingText.innerText = steps[stepIndex];
+            }, 800);
+
+            setTimeout(() => {
+                clearInterval(interval);
+                loadingCard.classList.add('hidden');
+                mapCard.classList.remove('hidden');
+                mapCard.scrollIntoView({ behavior: 'smooth' });
+            }, 3200);
+        }
+
+        // 7. NOVA INTERAÇÃO MÁGICA: Gerar Mapa Contextual Direto do Combate
+        function generateMapDirectlyFromCombat() {
+            // 1. Extraímos o contexto que já está no componente visual
+            const desc = document.getElementById('combat-context-desc').innerText;
+            
+            // 2. Navegamos o usuário para a aba do Cartógrafo
+            switchTab('tab-map');
+
+            // 3. Preenchemos os campos da UI automaticamente baseados nos metadados daquele combate
+            document.getElementById('map-terrain').value = "floresta"; // Mapeado automaticamente
+            document.getElementById('map-lighting').value = "noturno"; // Mapeado automaticamente
+            
+            // Ativa o estilo de "Pintura Digital" para ser bem imersivo
+            const btnDigital = document.getElementById('style-digital');
+            selectMapStyle(btnDigital, 'digital');
+
+            // Injeta o prompt customizado extraído do contexto do combate
+            const promptTextArea = document.getElementById('map-prompt');
+            promptTextArea.value = "Estrada de ferro abandonada e corroída em meio a árvores de floresta densa e neblina noturna. Carcaças de cavalos mortos bloqueando a passagem. Tons escuros, místico.";
+            
+            // Efeito visual na textarea para mostrar que ela foi preenchida pela IA
+            promptTextArea.classList.add('border-arcane-500', 'bg-arcane-950/20');
+            setTimeout(() => {
+                promptTextArea.classList.remove('border-arcane-500', 'bg-arcane-950/20');
+            }, 1500);
+
+            // 4. Altera o asset de mapa para uma imagem condizente com ferrovia/floresta enevoada
+            const battlemapImg = document.getElementById('battlemap-img');
+            battlemapImg.src = "https://images.unsplash.com/photo-1475113548554-5a36f1f523d6?q=80&w=600&auto=format&fit=crop"; 
+            // Uma bela estrada/floresta com trilho ou ponte abandonada simulando a Estrada de Ferro
+
+            // 5. Roda a animação de renderização automática
+            simulateGenerateMap();
+        }
+
+        // 8. Injeção de Blocos no Editor de Campanhas
+        function injectCombatBlock() {
+            const block = document.getElementById('inserted-combat-block');
+            block.classList.remove('hidden');
+            block.classList.add('border-arcane-500', 'bg-arcane-950/20');
+            setTimeout(() => {
+                block.classList.remove('border-arcane-500', 'bg-arcane-950/20');
+            }, 1500);
+        }
+
+        function removeCombatBlock() {
+            document.getElementById('inserted-combat-block').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>

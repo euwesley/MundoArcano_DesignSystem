@@ -1,0 +1,19 @@
+{
+  "workspace": {
+    "name": "MundoArcano_DesignSystem",
+    "framework": "dotnet-10-blazor-wasm",
+    "theme": "mystic-premium-dark",
+    "componentsPath": "src/MundoArcano.DesignSystem/Components",
+    "assetsPath": "src/MundoArcano.DesignSystem/wwwroot"
+  },
+  "agentHooks": {
+    "preCommitValidation": [
+      "dotnet build"
+    ]
+  },
+  "imageGeneration": {
+    "defaultStyle": "highly-detailed dark fantasy RPG card interface template, ornate gold beveled borders, seamless background, runic magic emblems, vector game UI, flat color blocking, parchment details, premium illustration",
+    "resolution": "1024x1024",
+    "assetsFolder": "src/MundoArcano.DesignSystem/wwwroot"
+  }
+}
